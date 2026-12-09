@@ -26,7 +26,6 @@ input,textarea,select{width:100%;padding:12px;margin:6px 0;border:1px solid #ddd
 </head>
 <body>
 <div class="header">🥬 Soko Mtaani<br><span style="font-size:13px;font-weight:normal">Ruiru | Cart: <span id="cartCount">0</span></span></div>
-
 <div class="tabs">
 <button class="tab active" onclick="show('shop',this)">🛒 Shop</button>
 <button class="tab" onclick="show('cart',this)">🧺 Cart</button>
@@ -34,9 +33,7 @@ input,textarea,select{width:100%;padding:12px;margin:6px 0;border:1px solid #ddd
 <button class="tab" onclick="show('mama',this)">👩‍🍳 Mama</button>
 <button class="tab" onclick="show('rider',this)">🛵 Rider</button>
 </div>
-
 <div id="shop"><div class="grid" id="products"></div></div>
-
 <div id="cart" class="hidden">
 <h3>🧺 Cart Yako</h3><div id="cartItems"></div><div class="total" id="cartTotal"></div>
 <h3>📍 Delivery Details</h3>
@@ -44,28 +41,11 @@ input,textarea,select{width:100%;padding:12px;margin:6px 0;border:1px solid #ddd
 <input id="custPhone" placeholder="Phone - 0712345678">
 <textarea id="custAddress" placeholder="Delivery Address - Ruiru, Kamakis, House No."></textarea>
 <select id="payMethod"><option value="M-Pesa">Pay via M-Pesa</option><option value="Cash">Cash on Delivery</option></select>
-<button onclick="checkout()" style="padding:14px;font-size:17px">✅ Checkout</button>
+<button onclick="checkout()" style="padding:14px;font-size:17px">✅ Checkout - Tuma kwa WhatsApp</button>
 </div>
-
-<div id="track" class="hidden">
-<h3>📦 My Orders - Utaona Mama na Rider Wako</h3>
-<div id="trackOrders"></div>
-</div>
-
-<div id="mama" class="hidden">
-<h3>👩‍🍳 Mama Mboga - First Come First Serve</h3>
-<div id="mamaList"></div>
-<h3>Orders Zangu</h3>
-<div id="mamaOrders"></div>
-</div>
-
-<div id="rider" class="hidden">
-<h3>🛵 Riders - First Come First Serve</h3>
-<div id="riderList"></div>
-<h3>Deliveries Zangu</h3>
-<div id="riderOrders"></div>
-</div>
-
+<div id="track" class="hidden"><h3>📦 My Orders</h3><div id="trackOrders"></div></div>
+<div id="mama" class="hidden"><h3>👩‍🍳 Mama Mboga - First Come First Serve</h3><div id="mamaList"></div><h3>Orders Zangu</h3><div id="mamaOrders"></div></div>
+<div id="rider" class="hidden"><h3>🛵 Riders - First Come First Serve</h3><div id="riderList"></div><h3>Deliveries Zangu</h3><div id="riderOrders"></div></div>
 <div id="toast"></div>
 <script>
 const products=[
@@ -111,10 +91,11 @@ let mama=getFree(mamas); let rider=getFree(riders);
 mama.busy=true; rider.busy=true;
 let order={id:Date.now(),name,phone,addr,method,items:cart.map(c=>c.name+' x'+c.qty).join(', '),total,mama:mama.name,mamaPhone:mama.phone,rider:rider.name,riderPhone:rider.phone,riderPlate:rider.plate,status:'Preparing - Mama anapika',time:new Date().toLocaleString()};
 orders.unshift(order);cart=[];saveAll();renderCart();renderAll();
-showToast('✅ Order imetumwa kwa '+mama.name+'! Inafungua WhatsApp...');
+// WHATSAPP - FUNGUA MARA MOJA, HAKUNA DELAY
 let mamaNumber=mama.phone.replace(/^0/,'254');
-let msg=`🥬 *SOKO MTAANI - NEW ORDER*%0A%0AOrder #${order.id}%0A👤 Customer: ${name}%0A📞 Phone: ${phone}%0A📍 Address: ${addr}%0A🛒 Items: ${order.items}%0A💰 Total: Ksh ${total} - ${method}%0A👩‍🍳 Mama: ${mama.name}%0A🛵 Rider: ${rider.name} - ${rider.plate}`;
-setTimeout(()=>{window.open(`https://wa.me/${mamaNumber}?text=${msg}`,'_blank');},1500);
+let msg=`🥬 SOKO MTAANI - NEW ORDER\n\nOrder #${order.id}\nCustomer: ${name}\nPhone: ${phone}\nAddress: ${addr}\nItems: ${order.items}\nTotal: Ksh ${total} - ${method}\nMama: ${mama.name}\nRider: ${rider.name} - ${rider.plate}`;
+let waLink=`https://wa.me/${mamaNumber}?text=${encodeURIComponent(msg)}`;
+window.location.href=waLink;
 }
 function renderAll(){
 document.getElementById('mamaList').innerHTML=mamas.map((m,i)=>`<div class="person"><span><span class="dot" style="background:${m.busy?'#dc2626':'#16a34a'}"></span> <b>${m.name}</b><br><small>${m.area} - ${m.phone}</small></span><span>${m.busy?'🔴 BUSY':'🟢 FREE'}</span></div>`).join('');
