@@ -1,118 +1,94 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Soko Mtaani</title>
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#16a34a">
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mama Soko - V2</title>
 <style>
-*{box-sizing:border-box}body{font-family:Arial;margin:0;background:#f0fdf4;padding:12px;padding-bottom:80px}
-.header{background:#16a34a;color:white;padding:18px;text-align:center;border-radius:12px;font-size:22px;font-weight:bold}
-.tabs{display:flex;gap:6px;margin:12px 0;flex-wrap:wrap}.tab{flex:1;padding:11px 4px;border:none;border-radius:10px;background:#dcfce7;font-weight:bold;cursor:pointer;font-size:13px}.tab.active{background:#16a34a;color:white}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.card{background:white;padding:10px;border-radius:12px;text-align:center;box-shadow:0 2px 5px rgba(0,0,0,.1)}
-.card img{width:100%;height:90px;object-fit:cover;border-radius:8px}
-button{background:#16a34a;color:white;border:none;padding:9px 14px;border-radius:20px;margin-top:6px;cursor:pointer;width:100%}
-input,textarea,select{width:100%;padding:12px;margin:6px 0;border:1px solid #ddd;border-radius:10px;font-size:16px}
-.order{background:white;padding:14px;border-radius:12px;margin-bottom:10px;box-shadow:0 2px 5px rgba(0,0,0,.1)}
-.badge{display:inline-block;background:#fef3c7;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:bold}
-.cartRow{display:flex;justify-content:space-between;background:white;padding:12px;border-radius:10px;margin:6px 0}
-.hidden{display:none}.total{font-size:20px;font-weight:bold;text-align:right;margin:10px 0}
-#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#16a34a;color:white;padding:14px 22px;border-radius:25px;z-index:999;font-weight:bold;display:none;box-shadow:0 4px 15px rgba(0,0,0,.3);text-align:center;max-width:90%}
-.person{background:white;padding:12px;border-radius:12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
-.dot{width:12px;height:12px;border-radius:50%;display:inline-block}
-.waBtn{background:#25D366!important;padding:16px!important;font-size:17px!important;font-weight:bold}
-</style>
-</head>
-<body>
-<div class="header">🥬 Soko Mtaani<br><span style="font-size:13px;font-weight:normal">Ruiru | Cart: <span id="cartCount">0</span></span></div>
-<div class="tabs">
-<button class="tab active" onclick="show('shop',this)">🛒 Shop</button>
-<button class="tab" onclick="show('cart',this)">🧺 Cart</button>
-<button class="tab" onclick="show('track',this)">📦 Track</button>
-<button class="tab" onclick="show('mama',this)">👩‍🍳 Mama</button>
-<button class="tab" onclick="show('rider',this)">🛵 Rider</button>
-</div>
-<div id="shop"><div class="grid" id="products"></div></div>
-<div id="cart" class="hidden">
-<h3>🧺 Cart Yako</h3><div id="cartItems"></div><div class="total" id="cartTotal"></div>
-<h3>📍 Delivery Details</h3>
-<input id="custName" placeholder="Jina lako">
-<input id="custPhone" placeholder="Phone">
-<textarea id="custAddress" placeholder="Delivery Address - Ruiru, Kamakis, House No."></textarea>
-<select id="payMethod"><option value="M-Pesa">Pay via M-Pesa</option><option value="Cash">Cash on Delivery</option></select>
-<button onclick="checkout()" style="padding:14px;font-size:17px">✅ Checkout</button>
-<div id="waBox" class="hidden" style="background:#dcfce7;padding:15px;border-radius:12px;margin-top:12px;text-align:center">
-<h3 style="margin:0">✅ Order Imetengenezwa!</h3>
-<p id="waText" style="font-size:14px"></p>
-<a id="waLink" href="#" target="_blank" style="text-decoration:none"><button class="waBtn">💬 Tuma Order kwa WhatsApp ya Mama</button></a>
-<p style="font-size:12px;color:#555">Bonyeza button hapo juu, WhatsApp itafunguka kwa Mama sahihi. Kisha bonyeza Send.</p>
-</div>
-</div>
-<div id="track" class="hidden"><h3>📦 My Orders</h3><div id="trackOrders"></div></div>
-<div id="mama" class="hidden"><h3>👩‍🍳 Mama Mboga - First Come First Serve</h3><div id="mamaList"></div><h3>Orders Zangu</h3><div id="mamaOrders"></div></div>
-<div id="rider" class="hidden"><h3>🛵 Riders - First Come First Serve</h3><div id="riderList"></div><h3>Deliveries Zangu</h3><div id="riderOrders"></div></div>
-<div id="toast"></div>
+*{box-sizing:border-box}body{font-family:system-ui,sans-serif;margin:0;background:#FFF8F0;color:#222}
+header{background:#2E7D32;color:#fff;padding:16px;position:sticky;top:0;z-index:10}
+header h1{margin:0;font-size:22px}header p{margin:4px 0 0;opacity:.9;font-size:13px}
+.search{padding:12px}.search input{width:100%;padding:12px;border-radius:999px;border:1px solid #ddd;font-size:15px}
+.cats{display:flex;gap:8px;overflow:auto;padding:0 12px 12px}
+.cats button{white-space:nowrap;padding:8px 14px;border-radius:999px;border:1px solid #2E7D32;background:#fff;color:#2E7D32;cursor:pointer}
+.cats button.on{background:#2E7D32;color:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 12px 120px}
+.card{background:#fff;border-radius:16px;padding:12px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.img{font-size:52px;text-align:center;background:#F6F6F6;border-radius:12px;padding:14px 0}
+.name{font-weight:700;margin:8px 0 2px;font-size:14px}.meta{font-size:12px;color:#666}
+.kg{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}
+.kg button{font-size:11px;padding:4px 6px;border-radius:999px;border:1px solid #ddd;background:#fff}
+.kg button.on{background:#FF9800;color:#fff;border-color:#FF9800}
+.row{display:flex;gap:6px;align-items:center;margin-top:6px}
+.qty{display:flex;align-items:center;gap:6px}.qty button{width:26px;height:26px;border-radius:50%;border:1px solid #ddd;background:#fff}
+.add{flex:1;background:#2E7D32;color:#fff;border:0;padding:9px;border-radius:999px;font-weight:700;font-size:12px}
+.cartbar{position:fixed;bottom:0;left:0;right:0;background:#111;color:#fff;padding:12px;display:flex;gap:10px;align-items:center}
+.cartbar button{flex:1;padding:12px;border-radius:999px;border:0;font-weight:800}
+.wa{background:#25D366}.view{background:#FF9800;color:#fff}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:20}
+.sheet{background:#fff;position:absolute;bottom:0;left:0;right:0;border-radius:20px 20px 0 0;padding:16px;max-height:85vh;overflow:auto}
+.item{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #eee;font-size:14px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;margin:6px 0}
+@media(min-width:700px){.grid{grid-template-columns:1fr 1fr 1fr 1fr}}
+</style></head><body>
+<header><h1>🥬 Mama Soko - V2</h1><p>74 Products • 8 Categories • Ruiru Delivery • Mama: 0711855744</p></header>
+<div class="search"><input id="q" placeholder="🔍 Tafuta - e.g. Sukuma, Sabuni, Mchele..." oninput="render()"></div>
+<div class="cats" id="cats"></div>
+<div class="grid" id="grid"></div>
+<div class="cartbar"><div id="sum">🧺 Carton: 0 items • KSh 0</div><button class="view" onclick="openCart()">View Carton</button><button class="wa" onclick="orderWA()">Order via WhatsApp</button></div>
+<div class="modal" id="modal"><div class="sheet"><h3>🧺 Carton Yako</h3><div id="items"></div><div id="total" style="font-weight:800;margin:10px 0"></div>
+<label>Jina lako</label><input id="name" placeholder="e.g. Mama Kamau">
+<label>Location / Estate</label><input id="loc" placeholder="e.g. Ruiru, Membley">
+<label>Phone</label><input id="phone" placeholder="07XX XXX XXX">
+<label>Delivery?</label><select id="del"><option>Delivery - Rider</option><option>Pickup - Soko</option></select>
+<label>Note kwa Mama</label><textarea id="note" placeholder="e.g. Nduma safi"></textarea>
+<button class="wa" style="width:100%;padding:14px;border:0;border-radius:999px;font-weight:800;color:#fff" onclick="orderWA()">Send Order kwa WhatsApp → 0711855744</button>
+<button onclick="closeCart()" style="width:100%;padding:12px;margin-top:8px;border-radius:999px;border:1px solid #ddd;background:#fff">Close</button></div></div>
 <script>
-const products=[
-{id:1,name:"Nyanya",price:50,unit:"kg",img:"https://images.unsplash.com/photo-1592924357228-91a4daadcfea?w=400"},
-{id:2,name:"Viazi",price:80,unit:"kg",img:"https://images.unsplash.com/photo-1518977676601-b53f82aba655?w=400"},
-{id:3,name:"Kitunguu",price:60,unit:"kg",img:"https://images.unsplash.com/photo-1518977956812-cd3dbadaaf31?w=400"},
-{id:4,name:"Sukuma",price:30,unit:"bunch",img:"https://images.unsplash.com/photo-1540420773420-3366772f4999?w=400"},
-{id:5,name:"Spinach",price:30,unit:"bunch",img:"https://images.unsplash.com/photo-1576045057995-568f588f82fb?w=400"},
-{id:6,name:"Carrots",price:60,unit:"kg",img:"https://images.unsplash.com/photo-1598170845058-32b9d6a5da37?w=400"},
+const WA="254711855744";
+const P=[
+["Vegetables","Cabbage",80,"1 kg","🥬"],["Vegetables","Broccoli",100,"1 kg","🥦"],["Vegetables","Cucumber",20,"1 pc","🥒"],["Vegetables","Eggplant",30,"1 pc","🍆"],
+["Fruits","Banana",5,"1 pc","🍌"],["Fruits","Orange",5,"1 pc","🍊"],["Fruits","Small Mango",5,"1 pc","🥭"],["Fruits","Big Mango",30,"1 pc","🥭"],["Fruits","Avocado",20,"1 pc","🥑"],["Fruits","Watermelon",100,"1 kg","🍉"],["Fruits","Lemons",10,"1 pc","🍋"],["Fruits","Pawpaw",100,"1 pc","🍈"],
+["Cereals","Maize",80,"1 kg","🌽"],["Cereals","Rice",120,"1 kg","🍚"],["Cereals","Beans",180,"1 kg","🫘"],["Cereals","Green Grams",155,"1 kg","🫘"],["Cereals","Njahi",140,"1 kg","🫘"],["Cereals","Ndengu",160,"1 kg","🫘"],["Cereals","Cow Peas",155,"1 kg","🫘"],["Cereals","Mtama",150,"1 kg","🌾"],["Cereals","Sorghum",120,"1 kg","🌾"],["Cereals","Njugu",260,"1 kg","🥜"],["Cereals","Wimbi",180,"1 kg","🌾"],
+["Groceries","Maize Flour (Jogoo 2kg)",175,"2 kg","🌽"],["Groceries","Wheat Flour 2kg",190,"2 kg","🌾"],["Groceries","Sugar 1kg",165,"1 kg","🍬"],["Groceries","Salt 1kg",45,"1 kg","🧂"],["Groceries","Cooking Oil 1L",290,"1 L","🫒"],["Groceries","Tea Leaves 250g",100,"250 g","🍵"],["Groceries","Margarine 500g",180,"500 g","🧈"],["Groceries","Tomato Paste",50,"1 pc","🍅"],["Groceries","Royco",10,"1 pc","🍲"],
+["Tubers","Irish Potatoes",125,"1 kg","🥔"],["Tubers","Sweet Potatoes",65,"1 kg","🍠"],["Tubers","Arrow Roots",100,"1 kg","🥔"],["Tubers","Cassava",80,"1 kg","🥔"],["Tubers","Yams",120,"1 kg","🍠"],["Tubers","Pumpkin",80,"1 kg","🎃"],
+["Eggs & Dairy","Eggs",20,"1 pc","🥚"],["Eggs & Dairy","Milk 500ml",70,"500 ml","🥛"],
+["Spices","Garlic",20,"1 bulb","🧄"],["Spices","Ginger",30,"1 pc","🫚"],["Spices","Dhania",10,"1 bunch","🌿"],["Spices","Hoho",20,"1 pc","🫑"],["Spices","Chillies",10,"1 packet","🌶️"],["Spices","Fresh Peas",100,"1 kg","🫛"],
+["Household","Washing Powder 500g",120,"500 g","🧺"],["Household","Bar Soap 800g",100,"800 g","🧼"],["Household","Dish Wash 500ml",120,"500 ml","🍽️"],["Household","Fabric Softener 500ml",150,"500 ml","👕"],["Household","Bleach 1L",100,"1 L","🧴"],["Household","Floor Cleaner 1L",180,"1 L","🧹"],["Household","Sponge",30,"1 pc","🧽"],["Household","Broom",150,"1 pc","🧹"],["Household","Toilet Paper 1 Roll",30,"1 roll","🧻"],["Household","Toothpaste 100ml",120,"100 ml","🪥"],["Household","Toothbrush",50,"1 pc","🪥"],["Household","Bathing Soap",70,"1 pc","🧼"],["Household","Shampoo 400ml",250,"400 ml","🧴"],["Household","Sanitary Pads",100,"1 pack","🩹"],["Household","Matches",10,"1 box","🔥"],["Household","Aluminium Foil",150,"1 roll","✨"],["Household","Food Container",150,"1 pc","🥡"],["Household","Steel Wool",20,"1 pc","🧽"],["Household","Serving Spoon",80,"1 pc","🥄"],["Household","Dustbin",350,"1 pc","🗑️"],["Household","Mosquito Net",500,"1 pc","🦟"],["Household","Pegs Pack",50,"1 pack","📎"],["Household","Bulbs",70,"1 pc","💡"],["Household","Garbage Bag",100,"1 pack","🗑️"],["Household","Basin",250,"1 pc","🪣"],["Household","Hangers",150,"1 pack","👔"],["Household","Vaseline 100ml",100,"100 ml","🧴"],["Household","Deo Roll On",189,"1 pc","🧴"]
 ];
-let mamas=[
-{name:"Mama Kamau - Blessed",area:"Kamakis",phone:"0112907878",busy:false},
-{name:"Mama Njeri - Prince",area:"Ruiru Town",phone:"0183259932",busy:false},
-{name:"Mama Wanjiru",area:"Membley",phone:"0733333333",busy:false},
-];
-let riders=[
-{name:"Kevin",plate:"KMDA 123A",phone:"0744444444",busy:false},
-{name:"Brian",plate:"KMDB 456B",phone:"0755555555",busy:false},
-{name:"Peter",plate:"KMDC 789C",phone:"0766666666",busy:false},
-];
-let cart=JSON.parse(localStorage.getItem('soko_cart')||'[]');
-let orders=JSON.parse(localStorage.getItem('soko_orders')||'[]');
-function saveAll(){localStorage.setItem('soko_cart',JSON.stringify(cart));localStorage.setItem('soko_orders',JSON.stringify(orders));localStorage.setItem('soko_mamas',JSON.stringify(mamas));localStorage.setItem('soko_riders',JSON.stringify(riders));}
-function showToast(m){let t=document.getElementById('toast');t.innerText=m;t.style.display='block';setTimeout(()=>t.style.display='none',3000);}
-function renderProducts(){document.getElementById('products').innerHTML=products.map(p=>`<div class="card"><img src="${p.img}"><h3>${p.name}</h3><p>Ksh ${p.price} / ${p.unit}</p><button onclick="add(${p.id})">+ Add to Cart</button></div>`).join('');}
-function add(id){let f=cart.find(c=>c.id==id);if(f)f.qty++;else{let p=products.find(x=>x.id==id);cart.push({...p,qty:1});}saveAll();renderCart();showToast('✅ Item added to cart!');}
-function renderCart(){
-document.getElementById('cartCount').innerText=cart.reduce((a,c)=>a+c.qty,0);
-let total=0;document.getElementById('cartItems').innerHTML=cart.length?cart.map((c,i)=>{total+=c.price*c.qty;return `<div class="cartRow"><span>${c.name} x ${c.qty}</span><span>Ksh ${c.price*c.qty} <button onclick="removeItem(${i})" style="width:auto;background:#dc2626;padding:4px 10px">X</button></span></div>`}).join(''):'<p>Cart iko empty.</p>';
-document.getElementById('cartTotal').innerText=cart.length?`Total: Ksh ${total} + Delivery 100 = Ksh ${total+100}`:'';
+let cart=[],cur='All';
+let cats=[...new Set(P.map(p=>p[0]))];
+document.getElementById('cats').innerHTML='<button class="on" onclick="setCat(this,\'All\')">All (74)</button>'+cats.map(c=>`<button onclick="setCat(this,'${c}')">${c}</button>`).join('');
+function setCat(b,c){cur=c;document.querySelectorAll('.cats button').forEach(x=>x.classList.remove('on'));b.classList.add('on');render();}
+function render(){
+ let q=document.getElementById('q').value.toLowerCase();
+ let grid=document.getElementById('grid');
+ grid.innerHTML=P.filter(p=>(cur==='All'||p[0]===cur)&&p[1].toLowerCase().includes(q)).map((p)=>{
+  let isKg=p[3].toLowerCase().includes('kg');
+  let kg=isKg?`<div class="kg"><button onclick="setKg(this,'1/4')">1/4kg</button><button onclick="setKg(this,'1/2')">1/2kg</button><button onclick="setKg(this,'3/4')">3/4kg</button><button class="on" onclick="setKg(this,'1')">1kg</button><button onclick="setKg(this,'2')">2kg</button><button onclick="setKg(this,'3')">3kg</button></div>`:'';
+  return `<div class="card"><div class="img">${p[4]}</div><div class="name">${p[1]}</div><div class="meta">${p[3]} • KSh ${p[2]}</div>${kg}<div class="row"><div class="qty"><button onclick="chg(this,-1)">-</button><span>1</span><button onclick="chg(this,1)">+</button></div><button class="add" onclick="addToCart(this,'${p[1]}',${p[2]},'${p[3]}')">Add to Carton +</button></div></div>`;
+ }).join('');
+ let n=cart.reduce((a,b)=>a+b.qty,0),t=cart.reduce((a,b)=>a+b.total,0);
+ document.getElementById('sum').innerText=`🧺 Carton: ${n} items • KSh ${t}`;
+ document.getElementById('items').innerHTML=cart.map((x,i)=>`<div class="item"><span>${x.label} x ${x.qty}</span><b>KSh ${x.total}</b> <button onclick="cart.splice(${i},1);render()">✕</button></div>`).join('')||'Carton iko empty';
+ document.getElementById('total').innerText='Total: KSh '+t;
 }
-function removeItem(i){cart.splice(i,1);saveAll();renderCart();}
-function getFree(arr){return arr.find(x=>!x.busy) || arr[0];}
-function checkout(){
-let name=document.getElementById('custName').value,phone=document.getElementById('custPhone').value,addr=document.getElementById('custAddress').value,method=document.getElementById('payMethod').value;
-if(!cart.length)return showToast('Cart iko empty!');
-if(!name||!phone||!addr)return showToast('Jaza Jina, Phone na Address!');
-let total=cart.reduce((a,c)=>a+c.price*c.qty,0)+100;
-let mama=getFree(mamas); let rider=getFree(riders);
-mama.busy=true; rider.busy=true;
-let order={id:Date.now(),name,phone,addr,method,items:cart.map(c=>c.name+' x'+c.qty).join(', '),total,mama:mama.name,mamaPhone:mama.phone,rider:rider.name,riderPhone:rider.phone,riderPlate:rider.plate,status:'Preparing',time:new Date().toLocaleString()};
-orders.unshift(order);cart=[];saveAll();renderCart();renderAll();
-document.getElementById('waBox').classList.remove('hidden');
-document.getElementById('waText').innerHTML=`Order yako imeenda kwa <b>${mama.name}</b> (${mama.phone})<br>Rider: <b>${rider.name}</b><br>Total: <b>Ksh ${total}</b>`;
-let mamaNumber=mama.phone.replace(/^0/,'254');
-let msg=`SOKO MTAANI - NEW ORDER\n\nOrder #${order.id}\nCustomer: ${name}\nPhone: ${phone}\nAddress: ${addr}\nItems: ${order.items}\nTotal: Ksh ${total} - ${method}\nMama: ${mama.name}\nRider: ${rider.name} - ${rider.plate}`;
-document.getElementById('waLink').href=`https://wa.me/${mamaNumber}?text=${encodeURIComponent(msg)}`;
-showToast('Order imetengenezwa! Bonyeza button ya WhatsApp kutuma.');
+function chg(b,d){let s=b.parentElement.querySelector('span');let v=parseInt(s.innerText)+d;if(v<1)v=1;s.innerText=v;}
+function setKg(b,v){b.parentElement.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');}
+function addToCart(b,name,price,meas){
+ let card=b.closest('.card');let qty=parseInt(card.querySelector('.qty span').innerText);
+ let kb=card.querySelector('.kg button.on');let kg=kb?kb.innerText:'';let label=name+(kg&&meas.toLowerCase().includes('kg')?' - '+kg:'');
+ let mult=1;if(kg==='1/4kg')mult=.25;if(kg==='1/2kg')mult=.5;if(kg==='3/4kg')mult=.75;if(kg==='1kg')mult=1;if(kg==='2kg')mult=2;if(kg==='3kg')mult=3;
+ let total=Math.round(price*mult*qty);let ex=cart.find(x=>x.label===label);
+ if(ex){ex.qty+=qty;ex.total+=total;}else cart.push({label,qty,total});render();alert(label+' added ✅');
 }
-function renderAll(){
-document.getElementById('mamaList').innerHTML=mamas.map((m,i)=>`<div class="person"><span><span class="dot" style="background:${m.busy?'#dc2626':'#16a34a'}"></span> <b>${m.name}</b><br><small>${m.area} - ${m.phone}</small></span><span>${m.busy?'🔴 BUSY':'🟢 FREE'}</span></div>`).join('');
-document.getElementById('riderList').innerHTML=riders.map((r,i)=>`<div class="person"><span><span class="dot" style="background:${r.busy?'#dc2626':'#16a34a'}"></span> <b>${r.name}</b><br><small>${r.plate} - ${r.phone}</small></span><span>${r.busy?'🔴 BUSY':'🟢 FREE'}</span></div>`).join('');
-document.getElementById('trackOrders').innerHTML=orders.length?orders.map(o=>`<div class="order"><b>Order #${o.id}</b> <span class="badge">${o.status}</span><br>🛒 ${o.items}<br><b>Total: Ksh ${o.total}</b><br><hr>👩‍🍳 Mama: ${o.mama} - ${o.mamaPhone}<br>🛵 Rider: ${o.rider} - ${o.riderPlate}<br>📍 ${o.addr}</div>`).join(''):'<p>Hakuna orders bado.</p>';
-document.getElementById('mamaOrders').innerHTML=orders.length?orders.map(o=>`<div class="order"><b>${o.name} - ${o.phone}</b><br>🛒 ${o.items}<br>📍 ${o.addr}<br>👩‍🍳 ${o.mama} | 🛵 ${o.rider}<br><b>Ksh ${o.total}</b><br><button onclick="mamaDone('${o.id}')">✅ Mama: Nime-pack - Mpe Rider</button></div>`).join(''):'<p>Hakuna orders.</p>';
-document.getElementById('riderOrders').innerHTML=orders.length?orders.map(o=>`<div class="order"><b>Deliver to ${o.name}</b><br>📞 ${o.phone}<br>📍 ${o.addr}<br>🛒 ${o.items}<br>👩‍🍳 Pick from: ${o.mama}<br><b>Collect: Ksh ${o.total}</b><br><button onclick="riderDone('${o.id}')" style="background:#2563eb">🏍️ Mark Delivered</button></div>`).join(''):'<p>Hakuna deliveries.</p>';
+function openCart(){render();document.getElementById('modal').style.display='block';}
+function closeCart(){document.getElementById('modal').style.display='none';}
+function orderWA(){
+ if(!cart.length){alert('Carton iko empty - add kitu kwanza');return;}
+ let name=document.getElementById('name').value||'',loc=document.getElementById('loc').value||'',phone=document.getElementById('phone').value||'',del=document.getElementById('del').value||'Delivery',note=document.getElementById('note').value||'';
+ let lines=cart.map(x=>`• ${x.label} x ${x.qty} = KSh ${x.total}`).join('\n');
+ let total=cart.reduce((a,b)=>a+b.total,0);
+ let msg=`MAMA SOKO ORDER 🥬\n\n${lines}\n\nTotal: KSh ${total}\nName: ${name}\nLocation: ${loc}\nPhone: ${phone}\n${del}\nNote: ${note}`;
+ window.open('https://wa.me/'+WA+'?text='+encodeURIComponent(msg),'_blank');
 }
-function mamaDone(id){let o=orders.find(x=>x.id==String(id)||x.id==id);o.status='On The Way';saveAll();renderAll();showToast('Rider amechukua order!');}
-function riderDone(id){let o=orders.find(x=>x.id==String(id)||x.id==id);o.status='Delivered ✅';let m=mamas.find(x=>x.name==o.mama);if(m)m.busy=false;let r=riders.find(x=>x.name==o.rider);if(r)r.busy=false;saveAll();renderAll();showToast('Delivered!');}
-function show(id,btn){['shop','cart','track','mama','rider'].forEach(x=>document.getElementById(x).classList.add('hidden'));document.getElementById(id).classList.remove('hidden');document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));btn.classList.add('active');renderAll();}
-renderProducts();renderCart();renderAll();
-</script>
-</body>
-</html>
+render();
+</script></body></html>
