@@ -7,23 +7,105 @@
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#16a34a">
 <style>
-body{font-family:Arial;margin:0;background:#f0fdf4;padding:15px}
-.header{background:#16a34a;color:white;padding:20px;text-align:center;border-radius:12px;font-size:24px;font-weight:bold}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:15px}
-.card{background:white;padding:12px;border-radius:12px;text-align:center;box-shadow:0 2px 5px rgba(0,0,0,0.1)}
-.card img{width:100%;height:100px;object-fit:cover;border-radius:8px}
-button{background:#16a34a;color:white;border:none;padding:8px 15px;border-radius:20px;margin-top:8px}
+*{box-sizing:border-box}body{font-family:Arial;margin:0;background:#f0fdf4;padding:12px;padding-bottom:80px}
+.header{background:#16a34a;color:white;padding:18px;text-align:center;border-radius:12px;font-size:22px;font-weight:bold}
+.tabs{display:flex;gap:8px;margin:12px 0}.tab{flex:1;padding:12px;border:none;border-radius:10px;background:#dcfce7;font-weight:bold;cursor:pointer}.tab.active{background:#16a34a;color:white}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{background:white;padding:10px;border-radius:12px;text-align:center;box-shadow:0 2px 5px rgba(0,0,0,.1)}
+.card img{width:100%;height:90px;object-fit:cover;border-radius:8px}
+button{background:#16a34a;color:white;border:none;padding:9px 14px;border-radius:20px;margin-top:6px;cursor:pointer;width:100%}
+input,textarea,select{width:100%;padding:12px;margin:6px 0;border:1px solid #ddd;border-radius:10px;font-size:16px}
+.order{background:white;padding:14px;border-radius:12px;margin-bottom:10px;box-shadow:0 2px 5px rgba(0,0,0,.1)}
+.badge{display:inline-block;background:#fef3c7;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:bold}
+.cartRow{display:flex;justify-content:space-between;background:white;padding:12px;border-radius:10px;margin:6px 0}
+.hidden{display:none}
+.total{font-size:20px;font-weight:bold;text-align:right;margin:10px 0}
 </style>
 </head>
 <body>
-<div class="header">🥬 Soko Mtaani<br><span style="font-size:14px;font-weight:normal">Fresh Mboga - Ruiru</span></div>
-<div class="grid">
-<div class="card"><img src="https://images.unsplash.com/photo-1592924357228-91a4daadcfea?w=400"><h3>Nyanya</h3><p>Ksh 50 / kg</p><button>Order</button></div>
-<div class="card"><img src="https://images.unsplash.com/photo-1518977676601-b53f82aba655?w=400"><h3>Viazi</h3><p>Ksh 80 / kg</p><button>Order</button></div>
-<div class="card"><img src="https://images.unsplash.com/photo-1518977956812-cd3dbadaaf31?w=400"><h3>Kitunguu</h3><p>Ksh 60 / kg</p><button>Order</button></div>
-<div class="card"><img src="https://images.unsplash.com/photo-1540420773420-3366772f4999?w=400"><h3>Sukuma</h3><p>Ksh 30 / bunch</p><button>Order</button></div>
-<div class="card"><img src="https://images.unsplash.com/photo-1576045057995-568f588f82fb?w=400"><h3>Spinach</h3><p>Ksh 30 / bunch</p><button>Order</button></div>
-<div class="card"><img src="https://images.unsplash.com/photo-1598170845058-32b9d6a5da37?w=400"><h3>Carrots</h3><p>Ksh 60 / kg</p><button>Order</button></div>
+<div class="header">🥬 Soko Mtaani<br><span style="font-size:13px;font-weight:normal">Fresh Mboga - Ruiru | Cart: <span id="cartCount">0</span></span></div>
+
+<div class="tabs">
+<button class="tab active" onclick="show('shop',this)">🛒 Shop</button>
+<button class="tab" onclick="show('cart',this)">🧺 Cart</button>
+<button class="tab" onclick="show('mama',this)">👩‍🍳 Mama</button>
+<button class="tab" onclick="show('rider',this)">🛵 Rider</button>
 </div>
+
+<!-- SHOP -->
+<div id="shop">
+<div class="grid" id="products"></div>
+</div>
+
+<!-- CART / CHECKOUT -->
+<div id="cart" class="hidden">
+<h3>🧺 Cart Yako</h3>
+<div id="cartItems"></div>
+<div class="total" id="cartTotal"></div>
+<h3>📍 Delivery Details</h3>
+<input id="custName" placeholder="Jina lako - e.g. John">
+<input id="custPhone" placeholder="Phone - e.g. 0712345678">
+<textarea id="custAddress" placeholder="Delivery Address - e.g. Ruiru, Kamakis, House No. 12, Near..."></textarea>
+<select id="payMethod"><option value="M-Pesa">Pay via M-Pesa</option><option value="Cash">Cash on Delivery</option></select>
+<button onclick="checkout()" style="padding:14px;font-size:17px">✅ Checkout - Lipa na M-Pesa</button>
+<p style="font-size:13px;color:#666;text-align:center">Utalipia kwa Till: 123456 - Soko Mtaani</p>
+</div>
+
+<!-- MAMA MBOGA -->
+<div id="mama" class="hidden">
+<h3>👩‍🍳 Orders Zimeingia</h3>
+<button onclick="clearOrders()" style="background:#dc2626">🗑️ Futa Orders Zote</button>
+<div id="mamaOrders" style="margin-top:10px"></div>
+</div>
+
+<!-- RIDER -->
+<div id="rider" class="hidden">
+<h3>🛵 Deliveries</h3>
+<div id="riderOrders" style="margin-top:10px"></div>
+</div>
+
+<script>
+const products=[
+{id:1,name:"Nyanya",price:50,unit:"kg",img:"https://images.unsplash.com/photo-1592924357228-91a4daadcfea?w=400"},
+{id:2,name:"Viazi",price:80,unit:"kg",img:"https://images.unsplash.com/photo-1518977676601-b53f82aba655?w=400"},
+{id:3,name:"Kitunguu",price:60,unit:"kg",img:"https://images.unsplash.com/photo-1518977956812-cd3dbadaaf31?w=400"},
+{id:4,name:"Sukuma",price:30,unit:"bunch",img:"https://images.unsplash.com/photo-1540420773420-3366772f4999?w=400"},
+{id:5,name:"Spinach",price:30,unit:"bunch",img:"https://images.unsplash.com/photo-1576045057995-568f588f82fb?w=400"},
+{id:6,name:"Carrots",price:60,unit:"kg",img:"https://images.unsplash.com/photo-1598170845058-32b9d6a5da37?w=400"},
+];
+let cart=JSON.parse(localStorage.getItem('soko_cart')||'[]');
+let orders=JSON.parse(localStorage.getItem('soko_orders')||'[]');
+function saveCart(){localStorage.setItem('soko_cart',JSON.stringify(cart));renderCart();}
+function renderProducts(){
+document.getElementById('products').innerHTML=products.map(p=>`<div class="card"><img src="${p.img}"><h3>${p.name}</h3><p>Ksh ${p.price} / ${p.unit}</p><button onclick="add(${p.id})">+ Add to Cart</button></div>`).join('');
+}
+function add(id){let f=cart.find(c=>c.id==id);if(f)f.qty++;else{let p=products.find(x=>x.id==id);cart.push({...p,qty:1});}saveCart();alert('Added!');}
+function renderCart(){
+document.getElementById('cartCount').innerText=cart.reduce((a,c)=>a+c.qty,0);
+let total=0;document.getElementById('cartItems').innerHTML=cart.length?cart.map((c,i)=>{total+=c.price*c.qty;return `<div class="cartRow"><span>${c.name} x ${c.qty}</span><span>Ksh ${c.price*c.qty} <button onclick="removeItem(${i})" style="width:auto;background:#dc2626;padding:4px 10px">X</button></span></div>`}).join(''):'<p>Cart iko empty. Nenda Shop u-add.</p>';
+document.getElementById('cartTotal').innerText=cart.length?`Total: Ksh ${total} + Delivery Ksh 100 = Ksh ${total+100}`:'';
+}
+function removeItem(i){cart.splice(i,1);saveCart();}
+function checkout(){
+let name=document.getElementById('custName').value,phone=document.getElementById('custPhone').value,addr=document.getElementById('custAddress').value,method=document.getElementById('payMethod').value;
+if(!cart.length)return alert('Cart iko empty!');
+if(!name||!phone||!addr)return alert('Jaza Jina, Phone na Delivery Address!');
+let total=cart.reduce((a,c)=>a+c.price*c.qty,0)+100;
+let order={id:Date.now(),name,phone,addr,method,items:cart.map(c=>c.name+' x'+c.qty).join(', '),total,status:'New - Waiting Payment',time:new Date().toLocaleString()};
+orders.unshift(order);localStorage.setItem('soko_orders',JSON.stringify(orders));
+if(method=='M-Pesa'){alert(`M-PESA POP-UP IMETUMWA!\n\nLipa Ksh ${total} kwa Till 123456\n\nCheck simu yako ${phone} uweke PIN.`);}else{alert(`Order Received! Lipa Ksh ${total} Rider akifika.`);}
+cart=[];saveCart();renderOrders();alert('✅ Order #'+order.id+' imetumwa kwa Mama Mboga!');
+}
+function renderOrders(){
+let html=orders.length?orders.map(o=>`<div class="order"><b>Order #${o.id}</b> <span class="badge">${o.status}</span><br>👤 ${o.name} - ${o.phone}<br>📍 ${o.addr}<br>🛒 ${o.items}<br><b>Total: Ksh ${o.total} - ${o.method}</b><br><small>${o.time}</small><br><button onclick="markReady(${o.id})">✅ Mama: Ready for Rider</button></div>`).join(''):'<p>Hakuna orders bado.</p>';
+document.getElementById('mamaOrders').innerHTML=html;
+document.getElementById('riderOrders').innerHTML=orders.length?orders.map(o=>`<div class="order"><b>Deliver to: ${o.name}</b><br>📞 ${o.phone}<br>📍 ${o.addr}<br>🛒 ${o.items}<br><b>Collect: Ksh ${o.total}</b><br><button onclick="markDelivered(${o.id})" style="background:#2563eb">🏍️ Mark Delivered</button></div>`).join(''):'<p>Hakuna deliveries.</p>';
+}
+function markReady(id){let o=orders.find(x=>x.id==id);o.status='Ready - Rider Pick Up';localStorage.setItem('soko_orders',JSON.stringify(orders));renderOrders();}
+function markDelivered(id){let o=orders.find(x=>x.id==id);o.status='Delivered ✅';localStorage.setItem('soko_orders',JSON.stringify(orders));renderOrders();}
+function clearOrders(){if(confirm('Futa orders zote?')){orders=[];localStorage.setItem('soko_orders','[]');renderOrders();}}
+function show(id,btn){['shop','cart','mama','rider'].forEach(x=>document.getElementById(x).classList.add('hidden'));document.getElementById(id).classList.remove('hidden');document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));btn.classList.add('active');if(id=='mama'||id=='rider')renderOrders();}
+renderProducts();renderCart();renderOrders();
+</script>
 </body>
 </html>
