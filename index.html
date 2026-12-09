@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mama Soko - V2</title>
+<title>Mama Soko - V3 | Picha Halisi</title>
 <style>
 *{box-sizing:border-box}body{font-family:system-ui,sans-serif;margin:0;background:#FFF8F0;color:#222}
 header{background:#2E7D32;color:#fff;padding:16px;position:sticky;top:0;z-index:10}
@@ -12,7 +12,8 @@ header h1{margin:0;font-size:22px}header p{margin:4px 0 0;opacity:.9;font-size:1
 .cats button.on{background:#2E7D32;color:#fff}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 12px 120px}
 .card{background:#fff;border-radius:16px;padding:12px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
-.img{font-size:52px;text-align:center;background:#F6F6F6;border-radius:12px;padding:14px 0}
+.img{height:130px;background:#F6F6F6;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:52px}
+.img img{width:100%;height:100%;object-fit:cover}
 .name{font-weight:700;margin:8px 0 2px;font-size:14px}.meta{font-size:12px;color:#666}
 .kg{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}
 .kg button{font-size:11px;padding:4px 6px;border-radius:999px;border:1px solid #ddd;background:#fff}
@@ -27,9 +28,9 @@ header h1{margin:0;font-size:22px}header p{margin:4px 0 0;opacity:.9;font-size:1
 .sheet{background:#fff;position:absolute;bottom:0;left:0;right:0;border-radius:20px 20px 0 0;padding:16px;max-height:85vh;overflow:auto}
 .item{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #eee;font-size:14px}
 input,select,textarea{width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;margin:6px 0}
-@media(min-width:700px){.grid{grid-template-columns:1fr 1fr 1fr 1fr}}
+@media(min-width:700px){.grid{grid-template-columns:1fr 1fr 1fr 1fr}.img{height:160px}}
 </style></head><body>
-<header><h1>🥬 Mama Soko - V2</h1><p>74 Products • 8 Categories • Ruiru Delivery • Mama: 0711855744</p></header>
+<header><h1>🥬 Mama Soko - V3</h1><p>74 Products • Picha Halisi • 8 Categories • Mama: 0711855744</p></header>
 <div class="search"><input id="q" placeholder="🔍 Tafuta - e.g. Sukuma, Sabuni, Mchele..." oninput="render()"></div>
 <div class="cats" id="cats"></div>
 <div class="grid" id="grid"></div>
@@ -44,51 +45,13 @@ input,select,textarea{width:100%;padding:11px;border:1px solid #ddd;border-radiu
 <button onclick="closeCart()" style="width:100%;padding:12px;margin-top:8px;border-radius:999px;border:1px solid #ddd;background:#fff">Close</button></div></div>
 <script>
 const WA="254711855744";
+// [Category, Name, Price, Measurement, image-file, emoji-fallback]
 const P=[
-["Vegetables","Cabbage",80,"1 kg","🥬"],["Vegetables","Broccoli",100,"1 kg","🥦"],["Vegetables","Cucumber",20,"1 pc","🥒"],["Vegetables","Eggplant",30,"1 pc","🍆"],
-["Fruits","Banana",5,"1 pc","🍌"],["Fruits","Orange",5,"1 pc","🍊"],["Fruits","Small Mango",5,"1 pc","🥭"],["Fruits","Big Mango",30,"1 pc","🥭"],["Fruits","Avocado",20,"1 pc","🥑"],["Fruits","Watermelon",100,"1 kg","🍉"],["Fruits","Lemons",10,"1 pc","🍋"],["Fruits","Pawpaw",100,"1 pc","🍈"],
-["Cereals","Maize",80,"1 kg","🌽"],["Cereals","Rice",120,"1 kg","🍚"],["Cereals","Beans",180,"1 kg","🫘"],["Cereals","Green Grams",155,"1 kg","🫘"],["Cereals","Njahi",140,"1 kg","🫘"],["Cereals","Ndengu",160,"1 kg","🫘"],["Cereals","Cow Peas",155,"1 kg","🫘"],["Cereals","Mtama",150,"1 kg","🌾"],["Cereals","Sorghum",120,"1 kg","🌾"],["Cereals","Njugu",260,"1 kg","🥜"],["Cereals","Wimbi",180,"1 kg","🌾"],
-["Groceries","Maize Flour (Jogoo 2kg)",175,"2 kg","🌽"],["Groceries","Wheat Flour 2kg",190,"2 kg","🌾"],["Groceries","Sugar 1kg",165,"1 kg","🍬"],["Groceries","Salt 1kg",45,"1 kg","🧂"],["Groceries","Cooking Oil 1L",290,"1 L","🫒"],["Groceries","Tea Leaves 250g",100,"250 g","🍵"],["Groceries","Margarine 500g",180,"500 g","🧈"],["Groceries","Tomato Paste",50,"1 pc","🍅"],["Groceries","Royco",10,"1 pc","🍲"],
-["Tubers","Irish Potatoes",125,"1 kg","🥔"],["Tubers","Sweet Potatoes",65,"1 kg","🍠"],["Tubers","Arrow Roots",100,"1 kg","🥔"],["Tubers","Cassava",80,"1 kg","🥔"],["Tubers","Yams",120,"1 kg","🍠"],["Tubers","Pumpkin",80,"1 kg","🎃"],
-["Eggs & Dairy","Eggs",20,"1 pc","🥚"],["Eggs & Dairy","Milk 500ml",70,"500 ml","🥛"],
-["Spices","Garlic",20,"1 bulb","🧄"],["Spices","Ginger",30,"1 pc","🫚"],["Spices","Dhania",10,"1 bunch","🌿"],["Spices","Hoho",20,"1 pc","🫑"],["Spices","Chillies",10,"1 packet","🌶️"],["Spices","Fresh Peas",100,"1 kg","🫛"],
-["Household","Washing Powder 500g",120,"500 g","🧺"],["Household","Bar Soap 800g",100,"800 g","🧼"],["Household","Dish Wash 500ml",120,"500 ml","🍽️"],["Household","Fabric Softener 500ml",150,"500 ml","👕"],["Household","Bleach 1L",100,"1 L","🧴"],["Household","Floor Cleaner 1L",180,"1 L","🧹"],["Household","Sponge",30,"1 pc","🧽"],["Household","Broom",150,"1 pc","🧹"],["Household","Toilet Paper 1 Roll",30,"1 roll","🧻"],["Household","Toothpaste 100ml",120,"100 ml","🪥"],["Household","Toothbrush",50,"1 pc","🪥"],["Household","Bathing Soap",70,"1 pc","🧼"],["Household","Shampoo 400ml",250,"400 ml","🧴"],["Household","Sanitary Pads",100,"1 pack","🩹"],["Household","Matches",10,"1 box","🔥"],["Household","Aluminium Foil",150,"1 roll","✨"],["Household","Food Container",150,"1 pc","🥡"],["Household","Steel Wool",20,"1 pc","🧽"],["Household","Serving Spoon",80,"1 pc","🥄"],["Household","Dustbin",350,"1 pc","🗑️"],["Household","Mosquito Net",500,"1 pc","🦟"],["Household","Pegs Pack",50,"1 pack","📎"],["Household","Bulbs",70,"1 pc","💡"],["Household","Garbage Bag",100,"1 pack","🗑️"],["Household","Basin",250,"1 pc","🪣"],["Household","Hangers",150,"1 pack","👔"],["Household","Vaseline 100ml",100,"100 ml","🧴"],["Household","Deo Roll On",189,"1 pc","🧴"]
-];
-let cart=[],cur='All';
-let cats=[...new Set(P.map(p=>p[0]))];
-document.getElementById('cats').innerHTML='<button class="on" onclick="setCat(this,\'All\')">All (74)</button>'+cats.map(c=>`<button onclick="setCat(this,'${c}')">${c}</button>`).join('');
-function setCat(b,c){cur=c;document.querySelectorAll('.cats button').forEach(x=>x.classList.remove('on'));b.classList.add('on');render();}
-function render(){
- let q=document.getElementById('q').value.toLowerCase();
- let grid=document.getElementById('grid');
- grid.innerHTML=P.filter(p=>(cur==='All'||p[0]===cur)&&p[1].toLowerCase().includes(q)).map((p)=>{
-  let isKg=p[3].toLowerCase().includes('kg');
-  let kg=isKg?`<div class="kg"><button onclick="setKg(this,'1/4')">1/4kg</button><button onclick="setKg(this,'1/2')">1/2kg</button><button onclick="setKg(this,'3/4')">3/4kg</button><button class="on" onclick="setKg(this,'1')">1kg</button><button onclick="setKg(this,'2')">2kg</button><button onclick="setKg(this,'3')">3kg</button></div>`:'';
-  return `<div class="card"><div class="img">${p[4]}</div><div class="name">${p[1]}</div><div class="meta">${p[3]} • KSh ${p[2]}</div>${kg}<div class="row"><div class="qty"><button onclick="chg(this,-1)">-</button><span>1</span><button onclick="chg(this,1)">+</button></div><button class="add" onclick="addToCart(this,'${p[1]}',${p[2]},'${p[3]}')">Add to Carton +</button></div></div>`;
- }).join('');
- let n=cart.reduce((a,b)=>a+b.qty,0),t=cart.reduce((a,b)=>a+b.total,0);
- document.getElementById('sum').innerText=`🧺 Carton: ${n} items • KSh ${t}`;
- document.getElementById('items').innerHTML=cart.map((x,i)=>`<div class="item"><span>${x.label} x ${x.qty}</span><b>KSh ${x.total}</b> <button onclick="cart.splice(${i},1);render()">✕</button></div>`).join('')||'Carton iko empty';
- document.getElementById('total').innerText='Total: KSh '+t;
-}
-function chg(b,d){let s=b.parentElement.querySelector('span');let v=parseInt(s.innerText)+d;if(v<1)v=1;s.innerText=v;}
-function setKg(b,v){b.parentElement.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');}
-function addToCart(b,name,price,meas){
- let card=b.closest('.card');let qty=parseInt(card.querySelector('.qty span').innerText);
- let kb=card.querySelector('.kg button.on');let kg=kb?kb.innerText:'';let label=name+(kg&&meas.toLowerCase().includes('kg')?' - '+kg:'');
- let mult=1;if(kg==='1/4kg')mult=.25;if(kg==='1/2kg')mult=.5;if(kg==='3/4kg')mult=.75;if(kg==='1kg')mult=1;if(kg==='2kg')mult=2;if(kg==='3kg')mult=3;
- let total=Math.round(price*mult*qty);let ex=cart.find(x=>x.label===label);
- if(ex){ex.qty+=qty;ex.total+=total;}else cart.push({label,qty,total});render();alert(label+' added ✅');
-}
-function openCart(){render();document.getElementById('modal').style.display='block';}
-function closeCart(){document.getElementById('modal').style.display='none';}
-function orderWA(){
- if(!cart.length){alert('Carton iko empty - add kitu kwanza');return;}
- let name=document.getElementById('name').value||'',loc=document.getElementById('loc').value||'',phone=document.getElementById('phone').value||'',del=document.getElementById('del').value||'Delivery',note=document.getElementById('note').value||'';
- let lines=cart.map(x=>`• ${x.label} x ${x.qty} = KSh ${x.total}`).join('\n');
- let total=cart.reduce((a,b)=>a+b.total,0);
- let msg=`MAMA SOKO ORDER 🥬\n\n${lines}\n\nTotal: KSh ${total}\nName: ${name}\nLocation: ${loc}\nPhone: ${phone}\n${del}\nNote: ${note}`;
- window.open('https://wa.me/'+WA+'?text='+encodeURIComponent(msg),'_blank');
-}
-render();
-</script></body></html>
+["Vegetables","Cabbage",80,"1 kg","cabbage.jpg","🥬"],["Vegetables","Broccoli",100,"1 kg","broccoli.jpg","🥦"],["Vegetables","Cucumber",20,"1 pc","cucumber.jpg","🥒"],["Vegetables","Eggplant",30,"1 pc","eggplant.jpg","🍆"],
+["Fruits","Banana",5,"1 pc","banana.jpg","🍌"],["Fruits","Orange",5,"1 pc","orange.jpg","🍊"],["Fruits","Small Mango",5,"1 pc","mango-small.jpg","🥭"],["Fruits","Big Mango",30,"1 pc","mango-big.jpg","🥭"],["Fruits","Avocado",20,"1 pc","avocado.jpg","🥑"],["Fruits","Watermelon",100,"1 kg","watermelon.jpg","🍉"],["Fruits","Lemons",10,"1 pc","lemons.jpg","🍋"],["Fruits","Pawpaw",100,"1 pc","pawpaw.jpg","🍈"],
+["Cereals","Maize",80,"1 kg","maize.jpg","🌽"],["Cereals","Rice",120,"1 kg","rice.jpg","🍚"],["Cereals","Beans",180,"1 kg","beans.jpg","🫘"],["Cereals","Green Grams",155,"1 kg","green-grams.jpg","🫘"],["Cereals","Njahi",140,"1 kg","njahi.jpg","🫘"],["Cereals","Ndengu",160,"1 kg","ndengu.jpg","🫘"],["Cereals","Cow Peas",155,"1 kg","cow-peas.jpg","🫘"],["Cereals","Mtama",150,"1 kg","mtama.jpg","🌾"],["Cereals","Sorghum",120,"1 kg","sorghum.jpg","🌾"],["Cereals","Njugu",260,"1 kg","njugu.jpg","🥜"],["Cereals","Wimbi",180,"1 kg","wimbi.jpg","🌾"],
+["Groceries","Maize Flour (Jogoo 2kg)",175,"2 kg","maize-flour.jpg","🌽"],["Groceries","Wheat Flour 2kg",190,"2 kg","wheat-flour.jpg","🌾"],["Groceries","Sugar 1kg",165,"1 kg","sugar.jpg","🍬"],["Groceries","Salt 1kg",45,"1 kg","salt.jpg","🧂"],["Groceries","Cooking Oil 1L",290,"1 L","oil.jpg","🫒"],["Groceries","Tea Leaves 250g",100,"250 g","tea.jpg","🍵"],["Groceries","Margarine 500g",180,"500 g","margarine.jpg","🧈"],["Groceries","Tomato Paste",50,"1 pc","tomato-paste.jpg","🍅"],["Groceries","Royco",10,"1 pc","royco.jpg","🍲"],
+["Tubers","Irish Potatoes",125,"1 kg","irish-potatoes.jpg","🥔"],["Tubers","Sweet Potatoes",65,"1 kg","sweet-potatoes.jpg","🍠"],["Tubers","Arrow Roots",100,"1 kg","arrow-roots.jpg","🥔"],["Tubers","Cassava",80,"1 kg","cassava.jpg","🥔"],["Tubers","Yams",120,"1 kg","yams.jpg","🍠"],["Tubers","Pumpkin",80,"1 kg","pumpkin.jpg","🎃"],
+["Eggs & Dairy","Eggs",20,"1 pc","eggs.jpg","🥚"],["Eggs & Dairy","Milk 500ml",70,"500 ml","milk.jpg","🥛"],
+["Spices","Garlic",20,"1 bulb","garlic.jpg","🧄"],["Spices","Ginger",30,"1 pc","ginger.jpg","🫚"],["Spices","Dhania",10,"1 bunch","dhania.jpg","🌿"],["Spices","Hoho",20,"1 pc","hoho.jpg","🫑"],["Spices","Chillies",10,"1 packet","chillies.jpg","🌶️"],["Spices","Fresh Peas",100,"1 kg","peas.jpg","🫛"],
+["Household","Washing Powder 500g",120,"500 g","washing-powder.jpg","🧺"],["Household","Bar Soap 800g",100,"800 g","bar-soap.jpg","🧼"],["Household","Dish Wash 500ml",120,"500 ml","dish-wash.jpg","🍽️"],["Household","Fabric Softener 500ml",150,"500 ml","fabric-softener.jpg","👕"],["Household","Bleach 1L",100,"1 L","bleach.jpg","🧴"],["Household","Floor Cleaner 1L",180,"1 L","floor-cleaner.jpg","🧹"],["Household","Sponge",30,"1 pc","sponge.jpg","🧽"],["Household","Broom",150,"1 pc","broom.jpg","🧹"],["Household","Toilet Paper 1 Roll",30,"1 roll","toilet-paper.jpg","🧻"],["Household","Toothpaste 100ml",120,"100 ml","toothpaste.jpg","🪥"],["Household","Toothbrush",50,"1 pc","toothbrush.jpg","🪥"],["Household","Bathing Soap",70,"1 pc","bathing-soap.jpg","🧼"],["Household","Shampoo 400ml",250,"400 ml","shampoo.jpg","🧴"],["Household","Sanitary Pads",100,"1 pack","sanitary-pads.jpg","🩹"],["Household","Matches",10,"1 box","matches.jpg","🔥"],["Household","Aluminium Foil",150,"1 roll","foil.jpg","✨"],["Household","Food Container",150,"1 pc","food-container.jpg","🥡"],["Household","Steel Wool",20,"1 pc
