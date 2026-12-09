@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mama Soko - V3 | Picha Halisi</title>
+<title>Mama Soko - V3</title>
 <style>
 *{box-sizing:border-box}body{font-family:system-ui,sans-serif;margin:0;background:#FFF8F0;color:#222}
 header{background:#2E7D32;color:#fff;padding:16px;position:sticky;top:0;z-index:10}
@@ -30,23 +30,22 @@ header h1{margin:0;font-size:22px}header p{margin:4px 0 0;opacity:.9;font-size:1
 input,select,textarea{width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;margin:6px 0}
 @media(min-width:700px){.grid{grid-template-columns:1fr 1fr 1fr 1fr}.img{height:160px}}
 </style></head><body>
-<header><h1>🥬 Mama Soko - V3</h1><p>74 Products • Picha Halisi • 8 Categories • Mama: 0711855744</p></header>
-<div class="search"><input id="q" placeholder="🔍 Tafuta - e.g. Sukuma, Sabuni, Mchele..." oninput="render()"></div>
+<header><h1>Mama Soko - V3</h1><p>74 Products - Picha Halisi - 8 Categories - Mama: 0711855744</p></header>
+<div class="search"><input id="q" placeholder="Tafuta - e.g. Sukuma, Sabuni, Mchele..." oninput="render()"></div>
 <div class="cats" id="cats"></div>
 <div class="grid" id="grid"></div>
-<div class="cartbar"><div id="sum">🧺 Carton: 0 items • KSh 0</div><button class="view" onclick="openCart()">View Carton</button><button class="wa" onclick="orderWA()">Order via WhatsApp</button></div>
-<div class="modal" id="modal"><div class="sheet"><h3>🧺 Carton Yako</h3><div id="items"></div><div id="total" style="font-weight:800;margin:10px 0"></div>
+<div class="cartbar"><div id="sum">Carton: 0 items - KSh 0</div><button class="view" onclick="openCart()">View Carton</button><button class="wa" onclick="orderWA()">Order via WhatsApp</button></div>
+<div class="modal" id="modal"><div class="sheet"><h3>Carton Yako</h3><div id="items"></div><div id="total" style="font-weight:800;margin:10px 0"></div>
 <label>Jina lako</label><input id="name" placeholder="e.g. Mama Kamau">
 <label>Location / Estate</label><input id="loc" placeholder="e.g. Ruiru, Membley">
 <label>Phone</label><input id="phone" placeholder="07XX XXX XXX">
 <label>Delivery?</label><select id="del"><option>Delivery - Rider</option><option>Pickup - Soko</option></select>
 <label>Note kwa Mama</label><textarea id="note" placeholder="e.g. Nduma safi"></textarea>
-<button class="wa" style="width:100%;padding:14px;border:0;border-radius:999px;font-weight:800;color:#fff" onclick="orderWA()">Send Order kwa WhatsApp → 0711855744</button>
+<button class="wa" style="width:100%;padding:14px;border:0;border-radius:999px;font-weight:800;color:#fff" onclick="orderWA()">Send Order kwa WhatsApp - 0711855744</button>
 <button onclick="closeCart()" style="width:100%;padding:12px;margin-top:8px;border-radius:999px;border:1px solid #ddd;background:#fff">Close</button></div></div>
 <script>
-const WA="254711855744";
-// [Category, Name, Price, Measurement, image-file, emoji-fallback]
-const P=[
+var WA="254711855744";
+var P=[
 ["Vegetables","Cabbage",80,"1 kg","cabbage.jpg","🥬"],["Vegetables","Broccoli",100,"1 kg","broccoli.jpg","🥦"],["Vegetables","Cucumber",20,"1 pc","cucumber.jpg","🥒"],["Vegetables","Eggplant",30,"1 pc","eggplant.jpg","🍆"],
 ["Fruits","Banana",5,"1 pc","banana.jpg","🍌"],["Fruits","Orange",5,"1 pc","orange.jpg","🍊"],["Fruits","Small Mango",5,"1 pc","mango-small.jpg","🥭"],["Fruits","Big Mango",30,"1 pc","mango-big.jpg","🥭"],["Fruits","Avocado",20,"1 pc","avocado.jpg","🥑"],["Fruits","Watermelon",100,"1 kg","watermelon.jpg","🍉"],["Fruits","Lemons",10,"1 pc","lemons.jpg","🍋"],["Fruits","Pawpaw",100,"1 pc","pawpaw.jpg","🍈"],
 ["Cereals","Maize",80,"1 kg","maize.jpg","🌽"],["Cereals","Rice",120,"1 kg","rice.jpg","🍚"],["Cereals","Beans",180,"1 kg","beans.jpg","🫘"],["Cereals","Green Grams",155,"1 kg","green-grams.jpg","🫘"],["Cereals","Njahi",140,"1 kg","njahi.jpg","🫘"],["Cereals","Ndengu",160,"1 kg","ndengu.jpg","🫘"],["Cereals","Cow Peas",155,"1 kg","cow-peas.jpg","🫘"],["Cereals","Mtama",150,"1 kg","mtama.jpg","🌾"],["Cereals","Sorghum",120,"1 kg","sorghum.jpg","🌾"],["Cereals","Njugu",260,"1 kg","njugu.jpg","🥜"],["Cereals","Wimbi",180,"1 kg","wimbi.jpg","🌾"],
@@ -54,4 +53,50 @@ const P=[
 ["Tubers","Irish Potatoes",125,"1 kg","irish-potatoes.jpg","🥔"],["Tubers","Sweet Potatoes",65,"1 kg","sweet-potatoes.jpg","🍠"],["Tubers","Arrow Roots",100,"1 kg","arrow-roots.jpg","🥔"],["Tubers","Cassava",80,"1 kg","cassava.jpg","🥔"],["Tubers","Yams",120,"1 kg","yams.jpg","🍠"],["Tubers","Pumpkin",80,"1 kg","pumpkin.jpg","🎃"],
 ["Eggs & Dairy","Eggs",20,"1 pc","eggs.jpg","🥚"],["Eggs & Dairy","Milk 500ml",70,"500 ml","milk.jpg","🥛"],
 ["Spices","Garlic",20,"1 bulb","garlic.jpg","🧄"],["Spices","Ginger",30,"1 pc","ginger.jpg","🫚"],["Spices","Dhania",10,"1 bunch","dhania.jpg","🌿"],["Spices","Hoho",20,"1 pc","hoho.jpg","🫑"],["Spices","Chillies",10,"1 packet","chillies.jpg","🌶️"],["Spices","Fresh Peas",100,"1 kg","peas.jpg","🫛"],
-["Household","Washing Powder 500g",120,"500 g","washing-powder.jpg","🧺"],["Household","Bar Soap 800g",100,"800 g","bar-soap.jpg","🧼"],["Household","Dish Wash 500ml",120,"500 ml","dish-wash.jpg","🍽️"],["Household","Fabric Softener 500ml",150,"500 ml","fabric-softener.jpg","👕"],["Household","Bleach 1L",100,"1 L","bleach.jpg","🧴"],["Household","Floor Cleaner 1L",180,"1 L","floor-cleaner.jpg","🧹"],["Household","Sponge",30,"1 pc","sponge.jpg","🧽"],["Household","Broom",150,"1 pc","broom.jpg","🧹"],["Household","Toilet Paper 1 Roll",30,"1 roll","toilet-paper.jpg","🧻"],["Household","Toothpaste 100ml",120,"100 ml","toothpaste.jpg","🪥"],["Household","Toothbrush",50,"1 pc","toothbrush.jpg","🪥"],["Household","Bathing Soap",70,"1 pc","bathing-soap.jpg","🧼"],["Household","Shampoo 400ml",250,"400 ml","shampoo.jpg","🧴"],["Household","Sanitary Pads",100,"1 pack","sanitary-pads.jpg","🩹"],["Household","Matches",10,"1 box","matches.jpg","🔥"],["Household","Aluminium Foil",150,"1 roll","foil.jpg","✨"],["Household","Food Container",150,"1 pc","food-container.jpg","🥡"],["Household","Steel Wool",20,"1 pc
+["Household","Washing Powder 500g",120,"500 g","washing-powder.jpg","🧺"],["Household","Bar Soap 800g",100,"800 g","bar-soap.jpg","🧼"],["Household","Dish Wash 500ml",120,"500 ml","dish-wash.jpg","🍽️"],["Household","Fabric Softener 500ml",150,"500 ml","fabric-softener.jpg","👕"],["Household","Bleach 1L",100,"1 L","bleach.jpg","🧴"],["Household","Floor Cleaner 1L",180,"1 L","floor-cleaner.jpg","🧹"],["Household","Sponge",30,"1 pc","sponge.jpg","🧽"],["Household","Broom",150,"1 pc","broom.jpg","🧹"],["Household","Toilet Paper 1 Roll",30,"1 roll","toilet-paper.jpg","🧻"],["Household","Toothpaste 100ml",120,"100 ml","toothpaste.jpg","🪥"],["Household","Toothbrush",50,"1 pc","toothbrush.jpg","🪥"],["Household","Bathing Soap",70,"1 pc","bathing-soap.jpg","🧼"],["Household","Shampoo 400ml",250,"400 ml","shampoo.jpg","🧴"],["Household","Sanitary Pads",100,"1 pack","sanitary-pads.jpg","🩹"],["Household","Matches",10,"1 box","matches.jpg","🔥"],["Household","Aluminium Foil",150,"1 roll","foil.jpg","✨"],["Household","Food Container",150,"1 pc","food-container.jpg","🥡"],["Household","Steel Wool",20,"1 pc","steel-wool.jpg","🧽"],["Household","Serving Spoon",80,"1 pc","serving-spoon.jpg","🥄"],["Household","Dustbin",350,"1 pc","dustbin.jpg","🗑️"],["Household","Mosquito Net",500,"1 pc","mosquito-net.jpg","🦟"],["Household","Pegs Pack",50,"1 pack","pegs.jpg","📎"],["Household","Bulbs",70,"1 pc","bulbs.jpg","💡"],["Household","Garbage Bag",100,"1 pack","garbage-bag.jpg","🗑️"],["Household","Basin",250,"1 pc","basin.jpg","🪣"],["Household","Hangers",150,"1 pack","hangers.jpg","👔"],["Household","Vaseline 100ml",100,"100 ml","vaseline.jpg","🧴"],["Household","Deo Roll On",189,"1 pc","deo.jpg","🧴"]
+];
+var cart=[],cur="All";
+var cats=[]; for(var i=0;i<P.length;i++){ if(cats.indexOf(P[i][0])===-1){ cats.push(P[i][0]); } }
+var catsDiv=document.getElementById("cats");
+var allBtn=document.createElement("button"); allBtn.textContent="All (74)"; allBtn.className="on"; allBtn.onclick=function(){ setCat(this,"All"); }; catsDiv.appendChild(allBtn);
+for(var j=0;j<cats.length;j++){ (function(c){ var b=document.createElement("button"); b.textContent=c; b.onclick=function(){ setCat(this,c); }; catsDiv.appendChild(b); })(cats[j]); }
+function setCat(b,c){ cur=c; var btns=catsDiv.getElementsByTagName("button"); for(var k=0;k<btns.length;k++){ btns[k].className=""; } b.className="on"; render(); }
+function render(){
+ var q=document.getElementById("q").value.toLowerCase();
+ var grid=document.getElementById("grid"); grid.innerHTML="";
+ for(var i=0;i<P.length;i++){
+  var p=P[i]; if(cur!=="All" && p[0]!==cur) continue; if(p[1].toLowerCase().indexOf(q)===-1) continue;
+  var card=document.createElement("div"); card.className="card";
+  var isKg=p[3].toLowerCase().indexOf("kg")!==-1;
+  var kgHtml=""; if(isKg){ kgHtml='<div class="kg"><button onclick="setKg(this)">1/4kg</button><button onclick="setKg(this)">1/2kg</button><button onclick="setKg(this)">3/4kg</button><button class="on" onclick="setKg(this)">1kg</button><button onclick="setKg(this)">2kg</button><button onclick="setKg(this)">3kg</button></div>'; }
+  card.innerHTML='<div class="img"><img src="images/'+p[4]+'" alt="'+p[1]+'" onerror="this.style.display=\'none\';this.parentElement.textContent=\''+p[5]+'\'"></div><div class="name">'+p[1]+'</div><div class="meta">'+p[3]+' - KSh '+p[2]+'</div>'+kgHtml+'<div class="row"><div class="qty"><button onclick="chg(this,-1)">-</button><span>1</span><button onclick="chg(this,1)">+</button></div><button class="add" data-name="'+p[1]+'" data-price="'+p[2]+'" data-meas="'+p[3]+'" onclick="addToCart(this)">Add to Carton +</button></div>';
+  grid.appendChild(card);
+ }
+ var n=0,t=0; for(var a=0;a<cart.length;a++){ n+=cart[a].qty; t+=cart[a].total; }
+ document.getElementById("sum").textContent="Carton: "+n+" items - KSh "+t;
+ var itemsDiv=document.getElementById("items"); itemsDiv.innerHTML="";
+ if(cart.length===0){ itemsDiv.textContent="Carton iko empty"; } else { for(var b=0;b<cart.length;b++){ (function(idx){ var d=document.createElement("div"); d.className="item"; d.innerHTML="<span>"+cart[idx].label+" x "+cart[idx].qty+"</span><b>KSh "+cart[idx].total+"</b>"; var del=document.createElement("button"); del.textContent="X"; del.onclick=function(){ cart.splice(idx,1); render(); }; d.appendChild(del); itemsDiv.appendChild(d); })(b); } }
+ document.getElementById("total").textContent="Total: KSh "+t;
+}
+function chg(b,d){ var s=b.parentElement.querySelector("span"); var v=parseInt(s.textContent)+d; if(v<1)v=1; s.textContent=v; }
+function setKg(b){ var btns=b.parentElement.getElementsByTagName("button"); for(var i=0;i<btns.length;i++){ btns[i].className=""; } b.className="on"; }
+function addToCart(b){
+ var name=b.getAttribute("data-name"); var price=parseInt(b.getAttribute("data-price")); var meas=b.getAttribute("data-meas");
+ var card=b.closest(".card"); var qty=parseInt(card.querySelector(".qty span").textContent);
+ var kb=card.querySelector(".kg button.on"); var kg=kb?kb.textContent:""; var label=name+(kg && meas.toLowerCase().indexOf("kg")!==-1 ? " - "+kg : "");
+ var mult=1; if(kg==="1/4kg")mult=0.25; if(kg==="1/2kg")mult=0.5; if(kg==="3/4kg")mult=0.75; if(kg==="1kg")mult=1; if(kg==="2kg")mult=2; if(kg==="3kg")mult=3;
+ var total=Math.round(price*mult*qty); var found=null; for(var i=0;i<cart.length;i++){ if(cart[i].label===label) found=cart[i]; }
+ if(found){ found.qty+=qty; found.total+=total; } else { cart.push({label:label,qty:qty,total:total}); } render(); alert(label+" added");
+}
+function openCart(){ render(); document.getElementById("modal").style.display="block"; }
+function closeCart(){ document.getElementById("modal").style.display="none"; }
+function orderWA(){
+ if(cart.length===0){ alert("Carton iko empty - add kitu kwanza"); return; }
+ var name=document.getElementById("name").value||""; var loc=document.getElementById("loc").value||""; var phone=document.getElementById("phone").value||""; var del=document.getElementById("del").value||"Delivery"; var note=document.getElementById("note").value||"";
+ var lines=""; for(var i=0;i<cart.length;i++){ lines+="- "+cart[i].label+" x "+cart[i].qty+" = KSh "+cart[i].total+"\n"; }
+ var total=0; for(var j=0;j<cart.length;j++){ total+=cart[j].total; }
+ var msg="MAMA SOKO ORDER\n\n"+lines+"\nTotal: KSh "+total+"\nName: "+name+"\nLocation: "+loc+"\nPhone: "+phone+"\n"+del+"\nNote: "+note;
+ window.open("https://wa.me/"+WA+"?text="+encodeURIComponent(msg),"_blank");
+}
+render();
+</script></body></html>
