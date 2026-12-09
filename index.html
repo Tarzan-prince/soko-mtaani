@@ -20,6 +20,7 @@ input,textarea,select{width:100%;padding:12px;margin:6px 0;border:1px solid #ddd
 .cartRow{display:flex;justify-content:space-between;background:white;padding:12px;border-radius:10px;margin:6px 0}
 .hidden{display:none}
 .total{font-size:20px;font-weight:bold;text-align:right;margin:10px 0}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#16a34a;color:white;padding:14px 22px;border-radius:25px;z-index:999;font-weight:bold;display:none;box-shadow:0 4px 15px rgba(0,0,0,.3);text-align:center;max-width:90%}
 </style>
 </head>
 <body>
@@ -32,12 +33,8 @@ input,textarea,select{width:100%;padding:12px;margin:6px 0;border:1px solid #ddd
 <button class="tab" onclick="show('rider',this)">🛵 Rider</button>
 </div>
 
-<!-- SHOP -->
-<div id="shop">
-<div class="grid" id="products"></div>
-</div>
+<div id="shop"><div class="grid" id="products"></div></div>
 
-<!-- CART / CHECKOUT -->
 <div id="cart" class="hidden">
 <h3>🧺 Cart Yako</h3>
 <div id="cartItems"></div>
@@ -45,24 +42,24 @@ input,textarea,select{width:100%;padding:12px;margin:6px 0;border:1px solid #ddd
 <h3>📍 Delivery Details</h3>
 <input id="custName" placeholder="Jina lako - e.g. John">
 <input id="custPhone" placeholder="Phone - e.g. 0712345678">
-<textarea id="custAddress" placeholder="Delivery Address - e.g. Ruiru, Kamakis, House No. 12, Near..."></textarea>
+<textarea id="custAddress" placeholder="Delivery Address - e.g. Ruiru, Kamakis, House No. 12"></textarea>
 <select id="payMethod"><option value="M-Pesa">Pay via M-Pesa</option><option value="Cash">Cash on Delivery</option></select>
 <button onclick="checkout()" style="padding:14px;font-size:17px">✅ Checkout - Lipa na M-Pesa</button>
 <p style="font-size:13px;color:#666;text-align:center">Utalipia kwa Till: 123456 - Soko Mtaani</p>
 </div>
 
-<!-- MAMA MBOGA -->
 <div id="mama" class="hidden">
 <h3>👩‍🍳 Orders Zimeingia</h3>
 <button onclick="clearOrders()" style="background:#dc2626">🗑️ Futa Orders Zote</button>
 <div id="mamaOrders" style="margin-top:10px"></div>
 </div>
 
-<!-- RIDER -->
 <div id="rider" class="hidden">
 <h3>🛵 Deliveries</h3>
 <div id="riderOrders" style="margin-top:10px"></div>
 </div>
+
+<div id="toast"></div>
 
 <script>
 const products=[
@@ -75,11 +72,12 @@ const products=[
 ];
 let cart=JSON.parse(localStorage.getItem('soko_cart')||'[]');
 let orders=JSON.parse(localStorage.getItem('soko_orders')||'[]');
+function showToast(msg){let t=document.getElementById('toast');t.innerText=msg;t.style.display='block';setTimeout(()=>t.style.display='none',2500);}
 function saveCart(){localStorage.setItem('soko_cart',JSON.stringify(cart));renderCart();}
 function renderProducts(){
 document.getElementById('products').innerHTML=products.map(p=>`<div class="card"><img src="${p.img}"><h3>${p.name}</h3><p>Ksh ${p.price} / ${p.unit}</p><button onclick="add(${p.id})">+ Add to Cart</button></div>`).join('');
 }
-function add(id){let f=cart.find(c=>c.id==id);if(f)f.qty++;else{let p=products.find(x=>x.id==id);cart.push({...p,qty:1});}saveCart();alert('Added!');}
+function add(id){let f=cart.find(c=>c.id==id);if(f)f.qty++;else{let p=products.find(x=>x.id==id);cart.push({...p,qty:1});}saveCart();showToast('✅ Item added to cart!');}
 function renderCart(){
 document.getElementById('cartCount').innerText=cart.reduce((a,c)=>a+c.qty,0);
 let total=0;document.getElementById('cartItems').innerHTML=cart.length?cart.map((c,i)=>{total+=c.price*c.qty;return `<div class="cartRow"><span>${c.name} x ${c.qty}</span><span>Ksh ${c.price*c.qty} <button onclick="removeItem(${i})" style="width:auto;background:#dc2626;padding:4px 10px">X</button></span></div>`}).join(''):'<p>Cart iko empty. Nenda Shop u-add.</p>';
@@ -88,22 +86,22 @@ document.getElementById('cartTotal').innerText=cart.length?`Total: Ksh ${total} 
 function removeItem(i){cart.splice(i,1);saveCart();}
 function checkout(){
 let name=document.getElementById('custName').value,phone=document.getElementById('custPhone').value,addr=document.getElementById('custAddress').value,method=document.getElementById('payMethod').value;
-if(!cart.length)return alert('Cart iko empty!');
-if(!name||!phone||!addr)return alert('Jaza Jina, Phone na Delivery Address!');
+if(!cart.length)return showToast('Cart iko empty!');
+if(!name||!phone||!addr)return showToast('Jaza Jina, Phone na Delivery Address!');
 let total=cart.reduce((a,c)=>a+c.price*c.qty,0)+100;
-let order={id:Date.now(),name,phone,addr,method,items:cart.map(c=>c.name+' x'+c.qty).join(', '),total,status:'New - Waiting Payment',time:new Date().toLocaleString()};
+let order={id:Date.now(),name,phone,addr,method,items:cart.map(c=>c.name+' x'+c.qty).join(', '),total,status:'New',time:new Date().toLocaleString()};
 orders.unshift(order);localStorage.setItem('soko_orders',JSON.stringify(orders));
-if(method=='M-Pesa'){alert(`M-PESA POP-UP IMETUMWA!\n\nLipa Ksh ${total} kwa Till 123456\n\nCheck simu yako ${phone} uweke PIN.`);}else{alert(`Order Received! Lipa Ksh ${total} Rider akifika.`);}
-cart=[];saveCart();renderOrders();alert('✅ Order #'+order.id+' imetumwa kwa Mama Mboga!');
+cart=[];saveCart();renderOrders();
+if(method=='M-Pesa'){showToast('M-Pesa pop-up imetumwa kwa '+phone+' - Lipa Ksh '+total);}else{showToast('Order received! Lipa Ksh '+total+' Rider akifika.');}
 }
 function renderOrders(){
 let html=orders.length?orders.map(o=>`<div class="order"><b>Order #${o.id}</b> <span class="badge">${o.status}</span><br>👤 ${o.name} - ${o.phone}<br>📍 ${o.addr}<br>🛒 ${o.items}<br><b>Total: Ksh ${o.total} - ${o.method}</b><br><small>${o.time}</small><br><button onclick="markReady(${o.id})">✅ Mama: Ready for Rider</button></div>`).join(''):'<p>Hakuna orders bado.</p>';
 document.getElementById('mamaOrders').innerHTML=html;
 document.getElementById('riderOrders').innerHTML=orders.length?orders.map(o=>`<div class="order"><b>Deliver to: ${o.name}</b><br>📞 ${o.phone}<br>📍 ${o.addr}<br>🛒 ${o.items}<br><b>Collect: Ksh ${o.total}</b><br><button onclick="markDelivered(${o.id})" style="background:#2563eb">🏍️ Mark Delivered</button></div>`).join(''):'<p>Hakuna deliveries.</p>';
 }
-function markReady(id){let o=orders.find(x=>x.id==id);o.status='Ready - Rider Pick Up';localStorage.setItem('soko_orders',JSON.stringify(orders));renderOrders();}
-function markDelivered(id){let o=orders.find(x=>x.id==id);o.status='Delivered ✅';localStorage.setItem('soko_orders',JSON.stringify(orders));renderOrders();}
-function clearOrders(){if(confirm('Futa orders zote?')){orders=[];localStorage.setItem('soko_orders','[]');renderOrders();}}
+function markReady(id){let o=orders.find(x=>x.id==id);o.status='Ready - Rider Pick Up';localStorage.setItem('soko_orders',JSON.stringify(orders));renderOrders();showToast('Order Ready for Rider!');}
+function markDelivered(id){let o=orders.find(x=>x.id==id);o.status='Delivered ✅';localStorage.setItem('soko_orders',JSON.stringify(orders));renderOrders();showToast('Delivered!');}
+function clearOrders(){orders=[];localStorage.setItem('soko_orders','[]');renderOrders();showToast('Orders zimefutwa');}
 function show(id,btn){['shop','cart','mama','rider'].forEach(x=>document.getElementById(x).classList.add('hidden'));document.getElementById(id).classList.remove('hidden');document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));btn.classList.add('active');if(id=='mama'||id=='rider')renderOrders();}
 renderProducts();renderCart();renderOrders();
 </script>
