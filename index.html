@@ -54,7 +54,6 @@ input,textarea,select{width:100%;padding:12px;margin:6px 0;border:1px solid #ddd
 
 <div id="mama" class="hidden">
 <h3>👩‍🍳 Mama Mboga - First Come First Serve</h3>
-<p style="font-size:13px">Mama aliye FREE ndio anachukua order mpya kwanza.</p>
 <div id="mamaList"></div>
 <h3>Orders Zangu</h3>
 <div id="mamaOrders"></div>
@@ -62,7 +61,6 @@ input,textarea,select{width:100%;padding:12px;margin:6px 0;border:1px solid #ddd
 
 <div id="rider" class="hidden">
 <h3>🛵 Riders - First Come First Serve</h3>
-<p style="font-size:13px">Rider aliye FREE ndio anapewa delivery kwanza.</p>
 <div id="riderList"></div>
 <h3>Deliveries Zangu</h3>
 <div id="riderOrders"></div>
@@ -78,10 +76,9 @@ const products=[
 {id:5,name:"Spinach",price:30,unit:"bunch",img:"https://images.unsplash.com/photo-1576045057995-568f588f82fb?w=400"},
 {id:6,name:"Carrots",price:60,unit:"kg",img:"https://images.unsplash.com/photo-1598170845058-32b9d6a5da37?w=400"},
 ];
-// MAMA MBOGA - FIRST COME FIRST SERVE
 let mamas=[
-{name:"Mama Njeri",area:"Ruiru Town",phone:"0711111111",busy:false},
-{name:"Mama Kamau",area:"Kamakis",phone:"0722222222",busy:false},
+{name:"Mama Njeri - Prince",area:"Ruiru Town",phone:"0183259932",busy:false},
+{name:"Mama Kamau - Blessed",area:"Kamakis",phone:"0112907878",busy:false},
 {name:"Mama Wanjiru",area:"Membley",phone:"0733333333",busy:false},
 ];
 let riders=[
@@ -110,17 +107,19 @@ let name=document.getElementById('custName').value,phone=document.getElementById
 if(!cart.length)return showToast('Cart iko empty!');
 if(!name||!phone||!addr)return showToast('Jaza Jina, Phone na Address!');
 let total=cart.reduce((a,c)=>a+c.price*c.qty,0)+100;
-// FIRST COME FIRST SERVE - chukua aliye FREE
 let mama=getFree(mamas); let rider=getFree(riders);
 mama.busy=true; rider.busy=true;
 let order={id:Date.now(),name,phone,addr,method,items:cart.map(c=>c.name+' x'+c.qty).join(', '),total,mama:mama.name,mamaPhone:mama.phone,rider:rider.name,riderPhone:rider.phone,riderPlate:rider.plate,status:'Preparing - Mama anapika',time:new Date().toLocaleString()};
 orders.unshift(order);cart=[];saveAll();renderCart();renderAll();
-showToast('✅ Order imetumwa kwa '+mama.name+'! Rider '+rider.name+' anakuletea.');
+showToast('✅ Order imetumwa kwa '+mama.name+'! Inafungua WhatsApp...');
+let mamaNumber=mama.phone.replace(/^0/,'254');
+let msg=`🥬 *SOKO MTAANI - NEW ORDER*%0A%0AOrder #${order.id}%0A👤 Customer: ${name}%0A📞 Phone: ${phone}%0A📍 Address: ${addr}%0A🛒 Items: ${order.items}%0A💰 Total: Ksh ${total} - ${method}%0A👩‍🍳 Mama: ${mama.name}%0A🛵 Rider: ${rider.name} - ${rider.plate}`;
+setTimeout(()=>{window.open(`https://wa.me/${mamaNumber}?text=${msg}`,'_blank');},1500);
 }
 function renderAll(){
 document.getElementById('mamaList').innerHTML=mamas.map((m,i)=>`<div class="person"><span><span class="dot" style="background:${m.busy?'#dc2626':'#16a34a'}"></span> <b>${m.name}</b><br><small>${m.area} - ${m.phone}</small></span><span>${m.busy?'🔴 BUSY':'🟢 FREE'}</span></div>`).join('');
 document.getElementById('riderList').innerHTML=riders.map((r,i)=>`<div class="person"><span><span class="dot" style="background:${r.busy?'#dc2626':'#16a34a'}"></span> <b>${r.name}</b><br><small>${r.plate} - ${r.phone}</small></span><span>${r.busy?'🔴 BUSY':'🟢 FREE'}</span></div>`).join('');
-document.getElementById('trackOrders').innerHTML=orders.length?orders.map(o=>`<div class="order"><b>Order #${o.id}</b> <span class="badge">${o.status}</span><br>🛒 ${o.items}<br><b>Total: Ksh ${o.total}</b><br><hr>👩‍🍳 <b>Mama Wako: ${o.mama}</b> - ${o.mamaPhone}<br>🛵 <b>Rider Wako: ${o.rider}</b> - ${o.riderPlate} - ${o.riderPhone}<br>📍 ${o.addr}<br><small>${o.time}</small></div>`).join(''):'<p>Hakuna orders bado. Order kwanza uone Mama na Rider wako hapa.</p>';
+document.getElementById('trackOrders').innerHTML=orders.length?orders.map(o=>`<div class="order"><b>Order #${o.id}</b> <span class="badge">${o.status}</span><br>🛒 ${o.items}<br><b>Total: Ksh ${o.total}</b><br><hr>👩‍🍳 <b>Mama Wako: ${o.mama}</b> - ${o.mamaPhone}<br>🛵 <b>Rider Wako: ${o.rider}</b> - ${o.riderPlate} - ${o.riderPhone}<br>📍 ${o.addr}<br><small>${o.time}</small></div>`).join(''):'<p>Hakuna orders bado.</p>';
 document.getElementById('mamaOrders').innerHTML=orders.length?orders.map(o=>`<div class="order"><b>${o.name} - ${o.phone}</b><br>🛒 ${o.items}<br>📍 ${o.addr}<br>👩‍🍳 Assigned: ${o.mama} | 🛵 ${o.rider}<br><b>Ksh ${o.total}</b><br><button onclick="mamaDone('${o.id}')">✅ Mama: Nime-pack - Mpe Rider</button></div>`).join(''):'<p>Hakuna orders.</p>';
 document.getElementById('riderOrders').innerHTML=orders.length?orders.map(o=>`<div class="order"><b>Deliver to ${o.name}</b><br>📞 ${o.phone}<br>📍 ${o.addr}<br>🛒 ${o.items}<br>👩‍🍳 Pick from: ${o.mama}<br><b>Collect: Ksh ${o.total}</b><br><button onclick="riderDone('${o.id}')" style="background:#2563eb">🏍️ Mark Delivered</button></div>`).join(''):'<p>Hakuna deliveries.</p>';
 }
