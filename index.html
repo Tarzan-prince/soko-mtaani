@@ -22,6 +22,7 @@ input,textarea,select{width:100%;padding:12px;margin:6px 0;border:1px solid #ddd
 #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#16a34a;color:white;padding:14px 22px;border-radius:25px;z-index:999;font-weight:bold;display:none;box-shadow:0 4px 15px rgba(0,0,0,.3);text-align:center;max-width:90%}
 .person{background:white;padding:12px;border-radius:12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
 .dot{width:12px;height:12px;border-radius:50%;display:inline-block}
+.waBtn{background:#25D366!important;padding:16px!important;font-size:17px!important;font-weight:bold}
 </style>
 </head>
 <body>
@@ -38,10 +39,16 @@ input,textarea,select{width:100%;padding:12px;margin:6px 0;border:1px solid #ddd
 <h3>🧺 Cart Yako</h3><div id="cartItems"></div><div class="total" id="cartTotal"></div>
 <h3>📍 Delivery Details</h3>
 <input id="custName" placeholder="Jina lako">
-<input id="custPhone" placeholder="Phone - 0712345678">
+<input id="custPhone" placeholder="Phone">
 <textarea id="custAddress" placeholder="Delivery Address - Ruiru, Kamakis, House No."></textarea>
 <select id="payMethod"><option value="M-Pesa">Pay via M-Pesa</option><option value="Cash">Cash on Delivery</option></select>
-<button onclick="checkout()" style="padding:14px;font-size:17px">✅ Checkout - Tuma kwa WhatsApp</button>
+<button onclick="checkout()" style="padding:14px;font-size:17px">✅ Checkout</button>
+<div id="waBox" class="hidden" style="background:#dcfce7;padding:15px;border-radius:12px;margin-top:12px;text-align:center">
+<h3 style="margin:0">✅ Order Imetengenezwa!</h3>
+<p id="waText" style="font-size:14px"></p>
+<a id="waLink" href="#" target="_blank" style="text-decoration:none"><button class="waBtn">💬 Tuma Order kwa WhatsApp ya Mama</button></a>
+<p style="font-size:12px;color:#555">Bonyeza button hapo juu, WhatsApp itafunguka kwa Mama sahihi. Kisha bonyeza Send.</p>
+</div>
 </div>
 <div id="track" class="hidden"><h3>📦 My Orders</h3><div id="trackOrders"></div></div>
 <div id="mama" class="hidden"><h3>👩‍🍳 Mama Mboga - First Come First Serve</h3><div id="mamaList"></div><h3>Orders Zangu</h3><div id="mamaOrders"></div></div>
@@ -57,8 +64,8 @@ const products=[
 {id:6,name:"Carrots",price:60,unit:"kg",img:"https://images.unsplash.com/photo-1598170845058-32b9d6a5da37?w=400"},
 ];
 let mamas=[
-{name:"Mama Njeri - Prince",area:"Ruiru Town",phone:"0183259932",busy:false},
 {name:"Mama Kamau - Blessed",area:"Kamakis",phone:"0112907878",busy:false},
+{name:"Mama Njeri - Prince",area:"Ruiru Town",phone:"0183259932",busy:false},
 {name:"Mama Wanjiru",area:"Membley",phone:"0733333333",busy:false},
 ];
 let riders=[
@@ -68,9 +75,6 @@ let riders=[
 ];
 let cart=JSON.parse(localStorage.getItem('soko_cart')||'[]');
 let orders=JSON.parse(localStorage.getItem('soko_orders')||'[]');
-let savedMamas=JSON.parse(localStorage.getItem('soko_mamas')||'null');
-let savedRiders=JSON.parse(localStorage.getItem('soko_riders')||'null');
-if(savedMamas) mamas=savedMamas; if(savedRiders) riders=savedRiders;
 function saveAll(){localStorage.setItem('soko_cart',JSON.stringify(cart));localStorage.setItem('soko_orders',JSON.stringify(orders));localStorage.setItem('soko_mamas',JSON.stringify(mamas));localStorage.setItem('soko_riders',JSON.stringify(riders));}
 function showToast(m){let t=document.getElementById('toast');t.innerText=m;t.style.display='block';setTimeout(()=>t.style.display='none',3000);}
 function renderProducts(){document.getElementById('products').innerHTML=products.map(p=>`<div class="card"><img src="${p.img}"><h3>${p.name}</h3><p>Ksh ${p.price} / ${p.unit}</p><button onclick="add(${p.id})">+ Add to Cart</button></div>`).join('');}
@@ -89,23 +93,24 @@ if(!name||!phone||!addr)return showToast('Jaza Jina, Phone na Address!');
 let total=cart.reduce((a,c)=>a+c.price*c.qty,0)+100;
 let mama=getFree(mamas); let rider=getFree(riders);
 mama.busy=true; rider.busy=true;
-let order={id:Date.now(),name,phone,addr,method,items:cart.map(c=>c.name+' x'+c.qty).join(', '),total,mama:mama.name,mamaPhone:mama.phone,rider:rider.name,riderPhone:rider.phone,riderPlate:rider.plate,status:'Preparing - Mama anapika',time:new Date().toLocaleString()};
+let order={id:Date.now(),name,phone,addr,method,items:cart.map(c=>c.name+' x'+c.qty).join(', '),total,mama:mama.name,mamaPhone:mama.phone,rider:rider.name,riderPhone:rider.phone,riderPlate:rider.plate,status:'Preparing',time:new Date().toLocaleString()};
 orders.unshift(order);cart=[];saveAll();renderCart();renderAll();
-// WHATSAPP - FUNGUA MARA MOJA, HAKUNA DELAY
+document.getElementById('waBox').classList.remove('hidden');
+document.getElementById('waText').innerHTML=`Order yako imeenda kwa <b>${mama.name}</b> (${mama.phone})<br>Rider: <b>${rider.name}</b><br>Total: <b>Ksh ${total}</b>`;
 let mamaNumber=mama.phone.replace(/^0/,'254');
-let msg=`🥬 SOKO MTAANI - NEW ORDER\n\nOrder #${order.id}\nCustomer: ${name}\nPhone: ${phone}\nAddress: ${addr}\nItems: ${order.items}\nTotal: Ksh ${total} - ${method}\nMama: ${mama.name}\nRider: ${rider.name} - ${rider.plate}`;
-let waLink=`https://wa.me/${mamaNumber}?text=${encodeURIComponent(msg)}`;
-window.location.href=waLink;
+let msg=`SOKO MTAANI - NEW ORDER\n\nOrder #${order.id}\nCustomer: ${name}\nPhone: ${phone}\nAddress: ${addr}\nItems: ${order.items}\nTotal: Ksh ${total} - ${method}\nMama: ${mama.name}\nRider: ${rider.name} - ${rider.plate}`;
+document.getElementById('waLink').href=`https://wa.me/${mamaNumber}?text=${encodeURIComponent(msg)}`;
+showToast('Order imetengenezwa! Bonyeza button ya WhatsApp kutuma.');
 }
 function renderAll(){
 document.getElementById('mamaList').innerHTML=mamas.map((m,i)=>`<div class="person"><span><span class="dot" style="background:${m.busy?'#dc2626':'#16a34a'}"></span> <b>${m.name}</b><br><small>${m.area} - ${m.phone}</small></span><span>${m.busy?'🔴 BUSY':'🟢 FREE'}</span></div>`).join('');
 document.getElementById('riderList').innerHTML=riders.map((r,i)=>`<div class="person"><span><span class="dot" style="background:${r.busy?'#dc2626':'#16a34a'}"></span> <b>${r.name}</b><br><small>${r.plate} - ${r.phone}</small></span><span>${r.busy?'🔴 BUSY':'🟢 FREE'}</span></div>`).join('');
-document.getElementById('trackOrders').innerHTML=orders.length?orders.map(o=>`<div class="order"><b>Order #${o.id}</b> <span class="badge">${o.status}</span><br>🛒 ${o.items}<br><b>Total: Ksh ${o.total}</b><br><hr>👩‍🍳 <b>Mama Wako: ${o.mama}</b> - ${o.mamaPhone}<br>🛵 <b>Rider Wako: ${o.rider}</b> - ${o.riderPlate} - ${o.riderPhone}<br>📍 ${o.addr}<br><small>${o.time}</small></div>`).join(''):'<p>Hakuna orders bado.</p>';
-document.getElementById('mamaOrders').innerHTML=orders.length?orders.map(o=>`<div class="order"><b>${o.name} - ${o.phone}</b><br>🛒 ${o.items}<br>📍 ${o.addr}<br>👩‍🍳 Assigned: ${o.mama} | 🛵 ${o.rider}<br><b>Ksh ${o.total}</b><br><button onclick="mamaDone('${o.id}')">✅ Mama: Nime-pack - Mpe Rider</button></div>`).join(''):'<p>Hakuna orders.</p>';
+document.getElementById('trackOrders').innerHTML=orders.length?orders.map(o=>`<div class="order"><b>Order #${o.id}</b> <span class="badge">${o.status}</span><br>🛒 ${o.items}<br><b>Total: Ksh ${o.total}</b><br><hr>👩‍🍳 Mama: ${o.mama} - ${o.mamaPhone}<br>🛵 Rider: ${o.rider} - ${o.riderPlate}<br>📍 ${o.addr}</div>`).join(''):'<p>Hakuna orders bado.</p>';
+document.getElementById('mamaOrders').innerHTML=orders.length?orders.map(o=>`<div class="order"><b>${o.name} - ${o.phone}</b><br>🛒 ${o.items}<br>📍 ${o.addr}<br>👩‍🍳 ${o.mama} | 🛵 ${o.rider}<br><b>Ksh ${o.total}</b><br><button onclick="mamaDone('${o.id}')">✅ Mama: Nime-pack - Mpe Rider</button></div>`).join(''):'<p>Hakuna orders.</p>';
 document.getElementById('riderOrders').innerHTML=orders.length?orders.map(o=>`<div class="order"><b>Deliver to ${o.name}</b><br>📞 ${o.phone}<br>📍 ${o.addr}<br>🛒 ${o.items}<br>👩‍🍳 Pick from: ${o.mama}<br><b>Collect: Ksh ${o.total}</b><br><button onclick="riderDone('${o.id}')" style="background:#2563eb">🏍️ Mark Delivered</button></div>`).join(''):'<p>Hakuna deliveries.</p>';
 }
-function mamaDone(id){let o=orders.find(x=>x.id==String(id)||x.id==id);o.status='On The Way - Rider amechukua';saveAll();renderAll();showToast('Rider amechukua order!');}
-function riderDone(id){let o=orders.find(x=>x.id==String(id)||x.id==id);o.status='Delivered ✅';let m=mamas.find(x=>x.name==o.mama);if(m)m.busy=false;let r=riders.find(x=>x.name==o.rider);if(r)r.busy=false;saveAll();renderAll();showToast('Delivered! Mama na Rider sasa wako FREE.');}
+function mamaDone(id){let o=orders.find(x=>x.id==String(id)||x.id==id);o.status='On The Way';saveAll();renderAll();showToast('Rider amechukua order!');}
+function riderDone(id){let o=orders.find(x=>x.id==String(id)||x.id==id);o.status='Delivered ✅';let m=mamas.find(x=>x.name==o.mama);if(m)m.busy=false;let r=riders.find(x=>x.name==o.rider);if(r)r.busy=false;saveAll();renderAll();showToast('Delivered!');}
 function show(id,btn){['shop','cart','track','mama','rider'].forEach(x=>document.getElementById(x).classList.add('hidden'));document.getElementById(id).classList.remove('hidden');document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));btn.classList.add('active');renderAll();}
 renderProducts();renderCart();renderAll();
 </script>
